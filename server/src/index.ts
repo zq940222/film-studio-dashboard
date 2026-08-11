@@ -10,6 +10,7 @@ import { detectEnv, installCommand, invalidateEnvCache, openLoginTerminal } from
 import { jobManager } from './jobs.js';
 import { scanOverview, scanProject } from './scan.js';
 import { actionInfo, buildPrompt, isKnownAction, STAGE_ACTIONS } from './stages.js';
+import { checkUpdate, runtimeKind, TGZ_URL } from './update.js';
 import { checkWorkspace } from './workspace.js';
 import type {
   EngineId,
@@ -209,6 +210,25 @@ app.post('/api/settings', async (req, res) => {
 
 app.get('/api/stage-actions', (_req, res) => {
   res.json(STAGE_ACTIONS);
+});
+
+// ---------- 版本更新 ----------
+app.get('/api/update', async (req, res) => {
+  res.json(await checkUpdate(VERSION, req.query.force === '1'));
+});
+
+app.post('/api/update/apply', (_req, res) => {
+  // 桌面版走安装包下载（前端直接打开 downloadUrl），npm 原地更新只适用于 CLI 安装
+  if (runtimeKind() === 'desktop') {
+    return res.status(400).json({ error: '桌面版请下载新安装包覆盖安装' });
+  }
+  // fetch-retries：GitHub 直连在部分网络下抖动明显，让 npm 自己多试几次再判死刑
+  const job = jobManager.startCommandJob({
+    command: `npm install -g --fetch-retries 5 --fetch-retry-mintimeout 2000 --fetch-retry-maxtimeout 30000 ${TGZ_URL}`,
+    title: '更新 film-studio-dashboard（完成后重启 fsd 生效）',
+    cwd: os.homedir(),
+  });
+  return res.json({ ok: true, jobId: job.id });
 });
 
 /** 起一个阶段任务。:dir 为项目目录名，工作区级动作用 "-" */

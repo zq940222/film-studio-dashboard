@@ -234,6 +234,19 @@ export interface JobDetail extends JobInfo {
   events: JobEventRecord[];
 }
 
+/** 版本更新检查（/api/update） */
+export interface UpdateResponse {
+  current: string;
+  /** 查不到（网络不可达）时为 null */
+  latest: string | null;
+  updateAvailable: boolean;
+  /** cli=npm 全局安装（npm install -g 原地更新）；desktop=Electron 壳（下载安装包覆盖安装） */
+  runtime: 'cli' | 'desktop';
+  /** 当前平台的安装包直链（desktop 更新用） */
+  downloadUrl: string;
+  checkedAt: number;
+}
+
 export interface RunRequest {
   /** 阶段动作 key（stages.ts 定义）或原始命令（以 / 开头，claude 引擎专用） */
   action: string;
