@@ -61,7 +61,7 @@ function resolveShotFile(
  * 契约（插件仓 agents/cinematographer.md）规定镜头字段是 `id` / `status` / `file`，四态为
  * pending|submitted|success|failed。但实际落盘的 shotlist.json 存在别名漂移——同一工作区里
  * 见过：路径写成 `output`、镜号写成 `shot_id`/`shot`、状态写成 `done`/`querying`。
- * 仪表盘是只读观测面、不回写工作区，所以容错只能做在读取侧：契约名优先、别名兜底，
+ * 扫描层只读、不回写工作区（写入走编排引擎），所以容错只能做在读取侧：契约名优先、别名兜底，
  * 未知值一律原样透传（计数落进 pending 桶，与旧行为一致）。
  */
 const ID_KEYS = ['id', 'shot_id', 'shot'] as const;
@@ -205,7 +205,7 @@ function readStages(pj: ProjectJson): Record<StageKey, StageStatus> {
   return stages;
 }
 
-/** 复刻 /studio-status 的"卡在哪、下一步"判断（只读推断，不承载门禁本身） */
+/** 复刻 /studio-status 的"卡在哪、下一步"判断（只读推断；执行与门禁确认在任务面板/引擎会话里） */
 function deriveNextStep(
   stages: Record<StageKey, StageStatus>,
   counts: ShotCounts,

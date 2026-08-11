@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import type { ProjectDetail } from '../../../shared/types';
 import { usePoll } from '../api';
 import { CopyButton, IconBack, MEDIUM_LABEL, ShotBar, Stages } from '../ui';
+import { RunControls, useProjectJobs } from './RunControls';
+import { JobDrawer } from './RunPanel';
 import { AudioTab } from './tabs/AudioTab';
 import { DocsTab } from './tabs/DocsTab';
 import { FinalsTab } from './tabs/FinalsTab';
@@ -21,6 +23,8 @@ type TabKey = (typeof TABS)[number]['key'];
 export function Project({ dir, onBack }: { dir: string; onBack: () => void }) {
   const { data, error } = usePoll<ProjectDetail>(`/api/project/${encodeURIComponent(dir)}`);
   const [tab, setTab] = useState<TabKey>('shots');
+  const [jobId, setJobId] = useState<string | null>(null);
+  const { running } = useProjectJobs(dir);
 
   const body = useMemo(() => {
     if (!data) return null;
@@ -58,6 +62,12 @@ export function Project({ dir, onBack }: { dir: string; onBack: () => void }) {
         </span>
         {data.nextStep.gate && <span className="chip chip--gate">{data.nextStep.gate}</span>}
         <CopyButton text={data.nextStep.command} />
+        <RunControls
+          projectDir={dir}
+          primary={{ action: data.nextStep.command, label: data.nextStep.label, gate: data.nextStep.gate }}
+          runningJob={running}
+          onJobStarted={setJobId}
+        />
       </div>
 
       <div style={{ maxWidth: 560, marginBottom: 'var(--space-5)' }}>
@@ -82,6 +92,7 @@ export function Project({ dir, onBack }: { dir: string; onBack: () => void }) {
       </nav>
 
       {body}
+      <JobDrawer jobId={jobId} onClose={() => setJobId(null)} />
     </div>
   );
 }

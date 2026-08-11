@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import type { OverviewResponse, ProjectSummary } from '../../../shared/types';
 import { usePoll } from '../api';
 import { CopyButton, MEDIUM_LABEL, ShotBar, Stages } from '../ui';
+import { RunControls, useProjectJobs } from './RunControls';
+import { JobDrawer } from './RunPanel';
 
 function ProjectCard({ p, onOpen }: { p: ProjectSummary; onOpen: () => void }) {
   return (
@@ -47,21 +50,44 @@ function ProjectCard({ p, onOpen }: { p: ProjectSummary; onOpen: () => void }) {
 
 export function Overview({ onOpenProject }: { onOpenProject: (dir: string) => void }) {
   const { data, error } = usePoll<OverviewResponse>('/api/overview');
+  const [jobId, setJobId] = useState<string | null>(null);
+  const { running } = useProjectJobs(null);
 
   if (error) return <div className="empty card">总览加载失败：{error}</div>;
   if (!data) return <div className="empty">扫描工作区中…</div>;
+
+  const toolbar = (
+    <div className="ws-actions">
+      <RunControls
+        projectDir={null}
+        primary={{ action: 'new-drama', label: '新建项目', gate: null }}
+        runningJob={running}
+        onJobStarted={setJobId}
+      />
+    </div>
+  );
+
   if (data.projects.length === 0) {
     return (
-      <div className="empty card">
-        工作区还没有项目——回到 Claude Code 里运行 <code className="code">/new-drama</code> 建项后，这里会自动出现。
+      <div>
+        {toolbar}
+        <div className="empty card">
+          工作区还没有项目——点上方「新建项目」对话式建项，或在 Claude Code 里运行{' '}
+          <code className="code">/new-drama</code>。
+        </div>
+        <JobDrawer jobId={jobId} onClose={() => setJobId(null)} />
       </div>
     );
   }
   return (
-    <div className="grid-projects">
-      {data.projects.map((p) => (
-        <ProjectCard key={p.dir} p={p} onOpen={() => onOpenProject(p.dir)} />
-      ))}
+    <div>
+      {toolbar}
+      <div className="grid-projects">
+        {data.projects.map((p) => (
+          <ProjectCard key={p.dir} p={p} onOpen={() => onOpenProject(p.dir)} />
+        ))}
+      </div>
+      <JobDrawer jobId={jobId} onClose={() => setJobId(null)} />
     </div>
   );
 }

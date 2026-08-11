@@ -2,14 +2,23 @@
 
 # film-studio-dashboard 影视工作台仪表盘
 
-[film-studio](https://github.com/zq940222/Claude-Code-Film-Studio) 影视工作台的**只读可观测仪表盘**：本地 web 应用，启动后选择工作目录，即可图形化观测其中所有项目——阶段进度与门禁卡点、镜头四态网格与成片播放、设定图画廊与风格锁、剧本/审片文档预览、成片发布物料与积分看板。
+[film-studio](https://github.com/zq940222/Claude-Code-Film-Studio) 影视工作台的**观测与编排控制台**：本地 web 应用，启动后选择工作目录，既能图形化观测所有项目（阶段进度与门禁卡点、镜头四态网格与成片播放、设定图画廊与风格锁、剧本/审片文档预览、发布物料与积分看板），也能一键驱动 claude / codex 执行各创作阶段——写剧本、拆分镜、画设定、生成视频、精剪、发布，门禁在任务面板里确认。
 
-## 边界（刻在门框上）
+## 编排（v0.5 新增）
 
-- **只读 + 轻操作**：轻操作仅限"复制建议命令"与"刷新积分"（`dreamina user_credit` 只读查询）
-- **不触发生成、不确认门禁、不回写工作区任何文件**——四道门禁的确认永远发生在 Claude Code 对话里
-- 服务只绑定 `127.0.0.1`，媒体接口有路径穿越防护
-- 与插件的唯一契约是工作区文件格式（`project.json` / `shotlist.json` / 目录规范），见插件仓 ADR-0001
+- **执行按钮**：项目页「执行下一步」跑 nextStep 建议的阶段，「阶段 ▾」菜单跑任意阶段；总览页可对话式新建项目
+- **任务面板**：实时流式日志（SSE）；任务正常退出是「回合结束」而非"全部完成"——随时在输入框回复引擎继续对话（门禁确认、修改意见），也可取消
+- **引擎切换**：顶栏在 claude / codex 之间切换，只影响新任务。claude 直接使用 film-studio 插件的完整创作流程；codex 用兼容提示词驱动，保真度较低
+- **环境面板**：检测 Claude Code / 登录态 / film-studio 插件 / Codex / dreamina CLI / Node，缺什么一键安装（claude 登录需弹终端走 OAuth）
+- **生成方式**：装了即梦 dreamina CLI 走 CLI；没装自动改走浏览器自动化（引擎操作即梦网页版），亦可手动强制
+
+## 边界（v0.5 修订：从只读观测升级为编排控制台）
+
+- **观测侧只读**：所有扫描与预览不改工作区任何文件
+- **操作侧经由引擎**：阶段执行与门禁确认都通过 claude / codex 会话完成——仪表盘自身不直接写工作区，与你在终端里跑 `/script` 是同一机制。引擎以 bypassPermissions / danger-full-access 权限运行，等同你本人在终端授权
+- 四道门禁改为在任务面板确认（v0.4 及之前"门禁只在 Claude Code 对话里确认"的约定自本版起变更；插件仓 ADR-0001 的"严格只读"条款不再适用于本仓）
+- 服务只绑定 `127.0.0.1`，变更类接口有同源校验，媒体接口有路径穿越防护
+- 与插件的文件契约不变（`project.json` / `shotlist.json` / 目录规范）
 
 ## 安装与使用（桌面安装包，无需 Node）
 
@@ -67,5 +76,5 @@ npm --prefix desktop run dist:win   # Windows 安装包；mac 上用 dist:mac
 ## 技术栈
 
 - 前端：Vite + React + TypeScript，手写 CSS（设计系统见 `design-system/`，由 ui-ux-pro-max 生成）
-- 后端：Express + TypeScript，纯文件只读扫描 + mtime/TTL 缓存，前端 3s 轮询
+- 后端：Express + TypeScript。观测：纯文件只读扫描 + mtime/TTL 缓存，前端 3s 轮询；编排：spawn claude/codex 无头会话（stream-json / exec --json），SSE 推流，taskkill 树杀取消
 - 共享类型：`shared/types.ts`（工作区文件格式契约的 TS 化）
