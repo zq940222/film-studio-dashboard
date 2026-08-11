@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import type { EnvResponse, GenerationMode, InstallableTool, SettingsResponse } from '../../../shared/types';
+import type {
+  EnvResponse,
+  GenerationMode,
+  InstallableTool,
+  SettingsResponse,
+  UpdateResponse,
+} from '../../../shared/types';
 import { postJson, usePoll } from '../api';
 import { CopyButton } from '../ui';
 import { RunPanel } from './RunPanel';
@@ -20,6 +26,55 @@ const MODE_LABEL: Record<GenerationMode, string> = {
   cli: '强制 dreamina CLI',
   browser: '强制浏览器自动化',
 };
+
+/** 版本更新区：CLI 安装跑 npm 任务原地更新，桌面版引导下载安装包覆盖安装 */
+function UpdateSection({ onJobStarted }: { onJobStarted: (jobId: string) => void }) {
+  const [checking, setChecking] = useState(false);
+  const { data: upd, reload } = usePoll<UpdateResponse>('/api/update', 30 * 60_000);
+
+  const recheck = () => {
+    setChecking(true);
+    void fetch('/api/update?force=1')
+      .then(() => reload())
+      .finally(() => setChecking(false));
+  };
+
+  const apply = () => {
+    if (!upd) return;
+    if (upd.runtime === 'desktop') {
+      window.open(upd.downloadUrl); // Electron 壳里外链会转交系统浏览器下载
+      return;
+    }
+    void postJson<{ jobId: string }>('/api/update/apply').then((r) => onJobStarted(r.jobId));
+  };
+
+  return (
+    <div className="envmode" style={{ marginTop: 0, marginBottom: 'var(--space-3)' }}>
+      <span className="dim">版本：</span>
+      <code className="code">v{upd?.current ?? '…'}</code>
+      {upd?.updateAvailable ? (
+        <>
+          <span className="chip chip--gate">新版 v{upd.latest}</span>
+          <button className="btn btn--primary" onClick={apply}>
+            {upd.runtime === 'desktop' ? '下载新版安装包' : '立即更新'}
+          </button>
+          {upd.runtime === 'desktop' ? (
+            <span className="dim" style={{ fontSize: 12 }}>下载后双击覆盖安装</span>
+          ) : (
+            <span className="dim" style={{ fontSize: 12 }}>更新完成后重启 fsd 生效</span>
+          )}
+        </>
+      ) : (
+        <span className="dim" style={{ fontSize: 12 }}>
+          {upd === null ? '' : upd.latest === null ? '检查失败（网络不可达）' : '已是最新'}
+        </span>
+      )}
+      <button className="btn btn--ghost" disabled={checking} onClick={recheck}>
+        {checking ? '检查中…' : '检查更新'}
+      </button>
+    </div>
+  );
+}
 
 export function EnvPanel({ onClose }: { onClose: () => void }) {
   const { data: env, reload: reloadEnv } = usePoll<EnvResponse>('/api/env', 15_000);
@@ -71,6 +126,8 @@ export function EnvPanel({ onClose }: { onClose: () => void }) {
             关闭
           </button>
         </div>
+
+        <UpdateSection onJobStarted={setInstallJobId} />
 
         <table className="envtable">
           <tbody>

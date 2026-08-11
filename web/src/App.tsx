@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CreditResponse, EngineId, EnvResponse, SettingsResponse, StateResponse } from '../../shared/types';
+import type {
+  CreditResponse,
+  EngineId,
+  EnvResponse,
+  SettingsResponse,
+  StateResponse,
+  UpdateResponse,
+} from '../../shared/types';
 import { fetchJson, postJson, usePoll } from './api';
 import { IconClapper, IconFolder, IconRefresh } from './ui';
 import { EnvPanel } from './views/EnvPanel';
@@ -86,6 +93,22 @@ function EngineSwitch() {
   );
 }
 
+/** 版本徽标：有新版时高亮，点击进环境面板更新 */
+function VersionChip({ version, onOpen }: { version: string; onOpen: () => void }) {
+  const { data: upd } = usePoll<UpdateResponse>('/api/update', 30 * 60_000);
+  const hasUpdate = upd?.updateAvailable === true;
+  return (
+    <button
+      className={hasUpdate ? 'chip chip--update' : 'chip'}
+      onClick={onOpen}
+      title={hasUpdate ? `新版 v${upd?.latest} 可用，点击更新` : `当前版本 v${version}`}
+    >
+      v{version}
+      {hasUpdate && ' ↑'}
+    </button>
+  );
+}
+
 export function App() {
   const [hash, navigate] = useHashRoute();
   const { data: state, reload } = usePoll<StateResponse>('/api/state', 10_000);
@@ -117,6 +140,7 @@ export function App() {
         )}
         <div className="topbar__spacer" />
         <EngineSwitch />
+        <VersionChip version={state.version} onOpen={() => setEnvOpen(true)} />
         <button className="chip" onClick={() => setEnvOpen(true)} title="编排环境：工具检测与安装">
           环境
         </button>

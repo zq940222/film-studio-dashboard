@@ -859,6 +859,12 @@ button {
 }
 
 /* ---------------- 编排：引擎切换 / 环境面板 / 任务控制台 ---------------- */
+.chip--update {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
 .seg {
   display: inline-flex;
   border: 1px solid var(--color-border);
