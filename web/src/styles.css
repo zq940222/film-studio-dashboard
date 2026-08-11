@@ -857,3 +857,311 @@ button {
   font-size: 13px;
   box-shadow: var(--shadow-card);
 }
+
+/* ---------------- 编排：引擎切换 / 环境面板 / 任务控制台 ---------------- */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--color-dim);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background var(--transition);
+}
+
+.seg button.active {
+  background: var(--color-accent-soft);
+  color: var(--color-foreground);
+}
+
+.seg__warn {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-submitted);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(2, 6, 17, 0.7);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+.modal__body {
+  width: min(720px, 100%);
+  padding: var(--space-5);
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.modal__head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.envtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.envtable td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.envtable td:first-child {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.envtable td:last-child {
+  text-align: right;
+}
+
+.envdot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: var(--space-2);
+}
+
+.envmode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+  font-size: 13px;
+}
+
+.envmode__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.ws-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.runctl {
+  position: relative;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.runctl__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 240px;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+}
+
+.runctl__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.runctl__menu button:hover {
+  background: var(--color-surface-2);
+}
+
+.runctl__error {
+  color: var(--status-failed);
+  font-size: 12px;
+}
+
+.runctl__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-on-primary);
+  animation: runctl-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes runctl-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  padding: 0 var(--space-5) var(--space-4);
+  pointer-events: none;
+}
+
+.drawer .runpanel {
+  pointer-events: auto;
+  max-width: 1080px;
+  margin: 0 auto;
+  box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.5);
+}
+
+.runpanel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.runpanel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.runpanel__status {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-dim);
+}
+
+.runpanel__status--running {
+  color: var(--status-submitted);
+  border-color: var(--status-submitted);
+}
+
+.runpanel__status--ended {
+  color: var(--status-success);
+  border-color: var(--status-success);
+}
+
+.runpanel__status--failed,
+.runpanel__status--canceled {
+  color: var(--status-failed);
+  border-color: var(--status-failed);
+}
+
+.runlog {
+  height: 260px;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  font-size: 13px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.runlog__line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.runlog__meta {
+  color: var(--color-dim);
+  font-size: 12px;
+}
+
+.runlog__text {
+  color: var(--color-foreground);
+}
+
+.runlog__tool,
+.runlog__stderr,
+.runlog__raw {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-dim);
+}
+
+.runlog__stderr {
+  color: var(--status-submitted);
+  opacity: 0.85;
+}
+
+.runlog__result {
+  font-weight: 600;
+  border-left: 3px solid var(--status-success);
+  padding-left: var(--space-3);
+}
+
+.runlog__result--error {
+  border-left-color: var(--status-failed);
+  color: var(--status-failed);
+}
+
+.runpanel__foot {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.runpanel__input {
+  flex: 1;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 13px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.runpanel__input:focus {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -1px;
+}
+
+.runpanel__error {
+  padding: var(--space-2) var(--space-4);
+  color: var(--status-failed);
+  font-size: 12px;
+}

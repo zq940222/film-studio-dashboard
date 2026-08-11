@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// film-studio-dashboard 命令行入口：默认启动只读仪表盘服务，另有 update / version / help 子命令。
+// film-studio-dashboard 命令行入口：默认启动观测与编排控制台服务，另有 update / version / help 子命令。
 // 服务本体在 server/dist 里，会自己读 process.argv 里的工作目录（位置参数或 --workspace <path>）。
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ function pkgVersion() {
 }
 
 function printHelp() {
-  console.log(`film-studio-dashboard v${pkgVersion()} — film-studio 影视工作台只读仪表盘
+  console.log(`film-studio-dashboard v${pkgVersion()} — film-studio 影视工作台观测与编排控制台
 
 用法:
   film-studio-dashboard [工作目录]        启动仪表盘并自动打开浏览器（默认 http://127.0.0.1:5799）

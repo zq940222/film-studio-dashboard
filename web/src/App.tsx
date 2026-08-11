@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CreditResponse, StateResponse } from '../../shared/types';
-import { fetchJson, usePoll } from './api';
+import type { CreditResponse, EngineId, EnvResponse, SettingsResponse, StateResponse } from '../../shared/types';
+import { fetchJson, postJson, usePoll } from './api';
 import { IconClapper, IconFolder, IconRefresh } from './ui';
+import { EnvPanel } from './views/EnvPanel';
 import { Overview } from './views/Overview';
 import { Project } from './views/Project';
 import { WorkspacePicker } from './views/WorkspacePicker';
@@ -49,10 +50,47 @@ function CreditChip() {
   );
 }
 
+/** 引擎切换：只影响新任务，进行中的会话不能换引擎续聊 */
+function EngineSwitch() {
+  const { data: settings, reload } = usePoll<SettingsResponse>('/api/settings', 15_000);
+  const { data: env } = usePoll<EnvResponse>('/api/env', 30_000);
+  if (!settings) return null;
+
+  const ready = (engine: EngineId): boolean =>
+    env === null
+      ? true
+      : engine === 'claude'
+        ? env.claude.installed && env.claude.loggedIn === true && env.plugin.installed
+        : env.codex.installed && env.codex.loggedIn === true;
+
+  const pick = (engine: EngineId) => {
+    if (engine === settings.engine) return;
+    void postJson('/api/settings', { engine }).then(reload);
+  };
+
+  return (
+    <div className="seg" role="radiogroup" aria-label="编排引擎（只影响新任务）" title="编排引擎：只影响新任务">
+      {(['claude', 'codex'] as EngineId[]).map((engine) => (
+        <button
+          key={engine}
+          role="radio"
+          aria-checked={settings.engine === engine}
+          className={settings.engine === engine ? 'active' : ''}
+          onClick={() => pick(engine)}
+        >
+          {engine}
+          {!ready(engine) && <i className="seg__warn" title="该引擎未就绪（见环境面板）" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
   const [hash, navigate] = useHashRoute();
   const { data: state, reload } = usePoll<StateResponse>('/api/state', 10_000);
   const [switching, setSwitching] = useState(false);
+  const [envOpen, setEnvOpen] = useState(false);
 
   if (!state) return <div className="empty">连接仪表盘服务中…</div>;
 
@@ -65,7 +103,7 @@ export function App() {
       <header className="topbar">
         <div className="topbar__brand">
           <IconClapper />
-          影视工作台仪表盘
+          影视工作台
         </div>
         {state.active && (
           <button
@@ -78,11 +116,13 @@ export function App() {
           </button>
         )}
         <div className="topbar__spacer" />
-        <span className="chip" title="仪表盘对工作区严格只读：不触发生成、不确认门禁、不改文件">
-          只读观测
-        </span>
+        <EngineSwitch />
+        <button className="chip" onClick={() => setEnvOpen(true)} title="编排环境：工具检测与安装">
+          环境
+        </button>
         <CreditChip />
       </header>
+      {envOpen && <EnvPanel onClose={() => setEnvOpen(false)} />}
       <main className="main">
         {needPicker ? (
           <WorkspacePicker

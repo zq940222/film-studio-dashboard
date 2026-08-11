@@ -2,8 +2,9 @@ import { exec } from 'node:child_process';
 import type { CreditResponse } from '../../shared/types.js';
 
 /**
- * 仪表盘唯一的 CLI 调用：`dreamina user_credit`（只读查询）。
+ * 积分查询：`dreamina user_credit`（只读查询）。
  * 固定命令、无用户输入拼接；失败降级为 ok:false，不影响其他观测。
+ *（其余 CLI 调用见 env.ts 检测与 jobs.ts 编排任务。）
  */
 export function fetchCredit(): Promise<CreditResponse> {
   return new Promise((resolve) => {

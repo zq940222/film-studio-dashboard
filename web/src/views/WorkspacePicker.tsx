@@ -58,8 +58,8 @@ export function WorkspacePicker({
       </h1>
       <p className="dim" style={{ margin: 0 }}>
         选择 film-studio 工作区根目录（由 <code className="code">/new-drama</code> 初始化、含{' '}
-        <code className="code">projects/</code> 的那一层）。仪表盘对工作区<b>严格只读</b>
-        ：不触发生成、不确认门禁、不改任何文件。
+        <code className="code">projects/</code> 的那一层，也可在总览页对话式新建）。观测扫描只读；
+        阶段执行与门禁确认经由 claude / codex 引擎会话完成。
       </p>
       <div className="picker__row">
         <input

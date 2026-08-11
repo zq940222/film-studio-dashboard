@@ -76,3 +76,11 @@ export function usePoll<T>(url: string | null, intervalMs = 3000): {
 export function mediaUrl(relPath: string): string {
   return `/media/${relPath.split('/').map(encodeURIComponent).join('/')}`;
 }
+
+export async function postJson<T>(url: string, body?: unknown): Promise<T> {
+  return fetchJson<T>(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}

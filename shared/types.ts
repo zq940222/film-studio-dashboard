@@ -1,7 +1,7 @@
 /**
  * 工作区文件格式契约（与 film-studio 插件的唯一隐式契约）。
  * 来源：插件 agents/producer.md（project.json）、agents/cinematographer.md（shotlist.json）。
- * 仪表盘对这些文件严格只读。
+ * 观测扫描对这些文件严格只读；写入只发生在编排引擎（claude/codex 会话）里，仪表盘自身不直接写。
  */
 
 export type StageStatus = 'pending' | 'in_progress' | 'approved' | 'done';
@@ -161,4 +161,86 @@ export interface CreditResponse {
   raw: string;
   checkedAt: number;
   error?: string;
+}
+
+// ---------- 编排（v0.5+：仪表盘从只读观测升级为工作流控制台） ----------
+
+/** 驱动工作流的 CLI 引擎。引擎按任务选择：会话不能跨引擎续聊 */
+export type EngineId = 'claude' | 'codex';
+/** 生成方式：auto=检测到 dreamina CLI 用 CLI，否则提示引擎走浏览器自动化 */
+export type GenerationMode = 'auto' | 'cli' | 'browser';
+
+export interface SettingsResponse {
+  engine: EngineId;
+  generationMode: GenerationMode;
+  /** auto 解析后的实际生效方式 */
+  effectiveGenerationMode: 'cli' | 'browser';
+}
+
+/** 环境检测：编排所需外部工具的安装/登录状态 */
+export interface EnvResponse {
+  checkedAt: number;
+  claude: { installed: boolean; version: string | null; loggedIn: boolean | null };
+  plugin: { installed: boolean; version: string | null };
+  codex: { installed: boolean; version: string | null; loggedIn: boolean | null };
+  dreamina: { installed: boolean };
+  node: { installed: boolean; version: string | null };
+}
+
+/** 可通过面板一键安装的组件 */
+export type InstallableTool = 'claude' | 'codex' | 'plugin';
+
+/** 阶段动作（/api/stage-actions 返回项；定义与提示词映射在 server/src/stages.ts） */
+export interface StageAction {
+  key: string;
+  label: string;
+  /** 有门禁的阶段，任务结束后面板会提示确认 */
+  gate: string | null;
+  /** true=需要选定项目；false=工作区级（新建项目/状态巡检） */
+  projectScoped: boolean;
+}
+
+export type JobKind = 'stage' | 'install';
+/** running=进行中；ended=本回合正常结束（可继续对话）；failed/canceled 同字面义 */
+export type JobStatus = 'running' | 'ended' | 'failed' | 'canceled';
+
+export type JobEventKind = 'meta' | 'text' | 'tool' | 'result' | 'stderr' | 'raw';
+
+export interface JobEventRecord {
+  seq: number;
+  ts: number;
+  kind: JobEventKind;
+  text: string;
+  isError?: boolean;
+}
+
+export interface JobInfo {
+  id: string;
+  kind: JobKind;
+  engine: EngineId | null;
+  /** 所属项目目录名；工作区级任务（如新建项目/巡检）与安装任务为 null */
+  projectDir: string | null;
+  title: string;
+  status: JobStatus;
+  /** 有会话 id 且已结束的任务可以继续对话（门禁确认、迭代修改） */
+  canResume: boolean;
+  startedAt: number;
+  endedAt: number | null;
+  exitCode: number | null;
+  eventCount: number;
+}
+
+export interface JobDetail extends JobInfo {
+  events: JobEventRecord[];
+}
+
+export interface RunRequest {
+  /** 阶段动作 key（stages.ts 定义）或原始命令（以 / 开头，claude 引擎专用） */
+  action: string;
+  engine?: EngineId;
+}
+
+export interface RunResponse {
+  ok: boolean;
+  jobId: string;
 }
