@@ -1,6 +1,6 @@
 {
   "name": "film-studio-dashboard",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "film-studio 影视工作台的观测与编排控制台：图形化观测项目进度/镜头/产物/积分，一键驱动 claude/codex 执行各创作阶段",
   "bin": {
