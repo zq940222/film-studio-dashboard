@@ -1,6 +1,6 @@
 {
   "name": "film-studio-dashboard",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "film-studio 影视工作台观测与编排控制台 —— 桌面安装版壳（Electron）",
   "author": "zq940222",
