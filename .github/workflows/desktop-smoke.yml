@@ -1,0 +1,53 @@
+name: desktop smoke
+
+# 免打 tag 的桌面壳验证：双平台构建安装器 + 无头冒烟，不上传任何产物。
+# 用途：发版前确认 win/mac 打包链路是好的（尤其 mac —— 本地没有 mac 机器时唯一的验证途径）。
+# 触发：手动 dispatch，或桌面壳相关文件变更的 PR。
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-smoke.yml'
+
+jobs:
+  smoke:
+    name: desktop build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            unpacked: dist/win-unpacked/Film Studio Dashboard.exe
+          - os: macos-latest
+            script: dist:mac
+            unpacked: dist/mac-universal/Film Studio Dashboard.app/Contents/MacOS/Film Studio Dashboard
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false' # 同 release：无证书时跳过 mac 签名
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Build web & server dist
+        run: npm run build
+
+      - name: Install desktop deps
+        run: npm install --no-audit --no-fund
+        working-directory: desktop
+
+      - name: Build installer
+        run: npm run ${{ matrix.script }}
+        working-directory: desktop
+
+      - name: Smoke test packaged app
+        run: '"./${{ matrix.unpacked }}" --smoke'
+        working-directory: desktop

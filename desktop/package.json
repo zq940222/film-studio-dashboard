@@ -1,0 +1,23 @@
+{
+  "name": "film-studio-dashboard",
+  "version": "0.3.2",
+  "private": true,
+  "description": "film-studio 影视工作台只读仪表盘 —— 桌面安装版壳（Electron）",
+  "author": "zq940222",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "payload": "node scripts/prepare.mjs",
+    "start": "node scripts/prepare.mjs && electron .",
+    "dist:dir": "node scripts/prepare.mjs && electron-builder --dir",
+    "dist:win": "node scripts/prepare.mjs && electron-builder --win",
+    "dist:mac": "node scripts/prepare.mjs && electron-builder --mac"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0",
+    "electron-builder": "^26.15.3"
+  }
+}

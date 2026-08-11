@@ -11,6 +11,15 @@ A **read-only observability dashboard** for the [film-studio](https://github.com
 - The server binds `127.0.0.1` only, and the media endpoint has path-traversal protection.
 - Its only contract with the plugin is the workspace file format (`project.json` / `shotlist.json` / the directory layout); see ADR-0001 in the plugin repo.
 
+## Install & use (desktop installer, no Node required)
+
+Don't want to install Node or type commands? Download an installer and double-click:
+
+- **Windows**: download [FilmStudioDashboard-Setup.exe](https://github.com/zq940222/film-studio-dashboard/releases/latest/download/FilmStudioDashboard-Setup.exe), double-click to install — it launches automatically and puts a "Film Studio Dashboard" icon on your desktop. If SmartScreen pops up on first run, click "More info → Run anyway" (the installer is not code-signed).
+- **macOS** (one universal package for Intel / Apple Silicon): download [FilmStudioDashboard.dmg](https://github.com/zq940222/film-studio-dashboard/releases/latest/download/FilmStudioDashboard.dmg) and drag the app into Applications. The app is not notarized by Apple, so on first launch **right-click the icon → Open**; if macOS still says it is "damaged / can't be verified", go to System Settings → Privacy & Security and click "Open Anyway", or run `xattr -cr "/Applications/Film Studio Dashboard.app"` in Terminal and open it again.
+
+The desktop app is functionally identical to the CLI version (same server, same pages — the window is the browser). If the CLI `fsd` is already running, the desktop app reuses that server instead of starting a second one. To update, download and install the new installer over the old one.
+
 ## Install & use (command line, all platforms incl. Windows)
 
 Prerequisite: Node ≥ 18 installed. The release ships prebuilt, so installation is quick.
@@ -49,6 +58,10 @@ npm run build        # builds web/dist and server/dist
 npm start -- "D:/your-workspace"
 
 npm run dev          # dev mode (no build needed, live compile): server (5799, tsx watch) + web (5173, vite) in parallel; the frontend proxies /api and /media
+
+# Desktop installers (Electron shell lives in desktop/; run the root npm run build first)
+npm --prefix desktop install
+npm --prefix desktop run dist:win   # Windows installer; use dist:mac on macOS
 ```
 
 ## Tech stack

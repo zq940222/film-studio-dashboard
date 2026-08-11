@@ -44,3 +44,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${{ github.ref_name }}" film-studio-dashboard.tgz --title "${{ github.ref_name }}" --generate-notes
+
+  # 桌面安装包（面向不装 Node 的用户）：Release 建好后双平台并行构建 Electron 安装器，
+  # 冒烟通过才附到同一个 Release。产物名同样固定不带版本号，走 releases/latest/download 直链。
+  # 未配置代码签名：Windows 首次运行有 SmartScreen 提示，macOS 需右键打开/放行（README 有说明）。
+  desktop:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            asset: FilmStudioDashboard-Setup.exe
+            unpacked: dist/win-unpacked/Film Studio Dashboard.exe
+          - os: macos-latest
+            script: dist:mac
+            asset: FilmStudioDashboard.dmg
+            unpacked: dist/mac-universal/Film Studio Dashboard.app/Contents/MacOS/Film Studio Dashboard
+    runs-on: ${{ matrix.os }}
+    env:
+      # mac 无签名证书：显式跳过身份自动发现，非 MAS 目标缺证书只警告不失败
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Build web & server dist
+        run: npm run build
+
+      - name: Install desktop deps
+        run: npm install --no-audit --no-fund
+        working-directory: desktop
+
+      - name: Build installer
+        run: npm run ${{ matrix.script }}
+        working-directory: desktop
+
+      # 无头冒烟：跑打包出来的真实二进制（--smoke 不开窗口），首页必须吐出 SPA 才算打包成功
+      - name: Smoke test packaged app
+        run: '"./${{ matrix.unpacked }}" --smoke'
+        working-directory: desktop
+
+      - name: Upload installer to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" "desktop/dist/${{ matrix.asset }}" --clobber

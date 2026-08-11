@@ -1,0 +1,31 @@
+# 桌面安装包配置。产物文件名固定不带版本号，配合 releases/latest/download/ 稳定直链
+# （与 tgz 的 film-studio-dashboard.tgz 同一套玩法）。
+appId: io.github.zq940222.film-studio-dashboard
+productName: Film Studio Dashboard
+directories:
+  buildResources: build # build/icon.png（1024px），win 的 .ico / mac 的 .icns 由此自动生成
+  output: dist
+files:
+  - main.js
+  - package.json
+  - server/dist/**
+  - web/dist/**
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: FilmStudioDashboard-Setup.${ext}
+nsis:
+  oneClick: true # 双击一路装完，面向小白
+  perMachine: false # 装到用户目录，无需管理员权限
+  createDesktopShortcut: always
+  runAfterFinish: true
+mac:
+  target:
+    - target: dmg
+      arch: [universal] # Intel 与 Apple Silicon 一个包通用（纯 JS 依赖，无原生模块）
+  category: public.app-category.video
+  artifactName: FilmStudioDashboard.${ext}
+  # 未配置签名证书：CI 以 CSC_IDENTITY_AUTO_DISCOVERY=false 显式跳过签名（非 MAS 目标只警告不失败）。
+  # 后续拿到 Apple Developer ID 后：配 CSC_LINK/CSC_KEY_PASSWORD 密钥并加 notarize 配置即可。

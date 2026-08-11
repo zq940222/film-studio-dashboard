@@ -11,6 +11,15 @@
 - 服务只绑定 `127.0.0.1`，媒体接口有路径穿越防护
 - 与插件的唯一契约是工作区文件格式（`project.json` / `shotlist.json` / 目录规范），见插件仓 ADR-0001
 
+## 安装与使用（桌面安装包，无需 Node）
+
+不想装 Node、不想敲命令？直接下载安装包，双击即用：
+
+- **Windows**：下载 [FilmStudioDashboard-Setup.exe](https://github.com/zq940222/film-studio-dashboard/releases/latest/download/FilmStudioDashboard-Setup.exe)，双击一路装完并自动启动，桌面会出现「Film Studio Dashboard」图标。首次运行若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」（安装包未做代码签名）。
+- **macOS**（Intel / Apple Silicon 通用包）：下载 [FilmStudioDashboard.dmg](https://github.com/zq940222/film-studio-dashboard/releases/latest/download/FilmStudioDashboard.dmg)，打开后把应用拖进「应用程序」。因未做 Apple 公证，首次打开需**右键图标 →「打开」**；若提示“已损坏/无法验证”，到「系统设置 → 隐私与安全性」点「仍要打开」，或在终端执行 `xattr -cr "/Applications/Film Studio Dashboard.app"` 后再开。
+
+桌面版与命令行版功能完全一致（同一套服务与页面，窗口即浏览器）；若命令行版 `fsd` 正在运行，桌面版会直接复用同一个服务而不是再起一个。更新方式：重新下载安装包覆盖安装。
+
 ## 安装与使用（命令行，全平台含 Windows）
 
 前置：本机已装 Node ≥ 18。发布包是预构建的，安装很快。
@@ -49,6 +58,10 @@ npm run build        # 构建 web/dist 与 server/dist
 npm start -- "D:/你的创作工作区"
 
 npm run dev          # 开发模式（免构建，实时编译）：server(5799, tsx watch) + web(5173, vite) 并行，前端代理 /api 与 /media
+
+# 桌面安装包（Electron 壳在 desktop/，先在根 npm run build 再进去构建）
+npm --prefix desktop install
+npm --prefix desktop run dist:win   # Windows 安装包；mac 上用 dist:mac
 ```
 
 ## 技术栈
